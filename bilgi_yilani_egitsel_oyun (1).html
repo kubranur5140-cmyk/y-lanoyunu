@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bilgi Yılanı – 4. Sınıf Din Kültürü</title>
+<style>
+:root{--bg:#101827;--panel:#19263a;--ink:#f5f7fb;--muted:#aebbd0;--accent:#ffd166;--green:#4ade80;--red:#fb7185}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#38577b 0%,#17263b 42%,#080f1b 100%);font-family:Arial,sans-serif;color:var(--ink);display:flex;justify-content:center;padding:22px}
+main{width:min(920px,100%)}h1{text-align:center;margin:0 0 7px;font-size:clamp(25px,4vw,38px);color:var(--accent)}.sub{text-align:center;color:var(--muted);margin:0 0 18px}
+.panel{background:linear-gradient(145deg,rgba(32,49,73,.98),rgba(14,25,42,.98));border:1px solid #49627e;border-radius:22px;padding:18px 20px;box-shadow:0 22px 55px #0008,inset 0 1px 0 #ffffff18}
+.question{font-size:clamp(19px,3vw,26px);font-weight:700;text-align:center;line-height:1.35;margin:2px 0 14px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.choice{border-radius:12px;padding:11px 8px;text-align:center;font-size:17px;font-weight:bold;background:linear-gradient(145deg,#304b69,#1c3049);border:1px solid #58718e;box-shadow:inset 0 1px 0 #ffffff20,0 4px 10px #0003}.choice b{color:var(--accent);margin-right:6px}
+.info{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0;color:var(--muted);font-weight:bold}.info strong{color:white}
+.pause-btn{padding:9px 14px;font-size:14px;background:linear-gradient(145deg,#f8d878,#e8a92f);box-shadow:0 3px 9px #0004}
+.gamewrap{position:relative;background:linear-gradient(145deg,#182b25,#091713);border:4px solid #71859a;border-radius:18px;overflow:hidden;box-shadow:0 12px 28px #0008,inset 0 0 22px #0009}
+canvas{display:block;width:100%;height:auto;touch-action:none;image-rendering:auto}
+.overlay{position:absolute;inset:0;background:#07101ddd;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
+.overlaybox{max-width:440px}.overlay h2{color:var(--accent);margin:0 0 10px}.overlay p{color:#d4deeb;line-height:1.5}
+button{border:0;border-radius:11px;background:var(--accent);color:#172033;font-size:16px;font-weight:800;padding:12px 22px;cursor:pointer}button:hover{filter:brightness(1.08)}.controls{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,46px);gap:5px;justify-content:center;margin:13px auto 0}.controls button{padding:0;font-size:20px;background:#304761;color:white}.controls .up{grid-column:2}.controls .left{grid-column:1;grid-row:2}.controls .down{grid-column:2;grid-row:2}.controls .right{grid-column:3;grid-row:2}
+.note{text-align:center;color:var(--muted);font-size:13px;margin:10px 0 0;line-height:1.5}
+.feedback{min-height:24px;text-align:center;font-weight:bold;margin-top:10px;color:var(--green)}
+@media(max-width:560px){body{padding:12px}.panel{padding:12px}.choice{font-size:14px}.info{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>🐍 BİLGİ YILANI</h1>
+  <p class="sub">4. Sınıf Din Kültürü ve Ahlak Bilgisi · İmanın ve İslam’ın Şartları</p>
+  <section class="panel">
+    <div class="question" id="question">İslam’ın şartları kaçtır?</div>
+    <div class="choices" id="choices">
+      <div class="choice"><b>A)</b> 5</div><div class="choice"><b>B)</b> 6</div><div class="choice"><b>C)</b> 7</div>
+    </div>
+    <div class="info">
+      <span>⭐ Puan: <strong id="score">0</strong></span>
+      <span>📏 Yılan uzunluğu: <strong id="length">3</strong></span>
+      <span>⚡ Hız seviyesi: <strong id="level">1</strong></span>
+      <button id="pauseBtn" class="pause-btn" type="button">⏸ Oyunu Duraklat</button>
+    </div>
+    <div class="gamewrap">
+      <canvas id="game" width="720" height="480" aria-label="Yılan oyunu alanı"></canvas>
+      <div class="overlay" id="overlay">
+        <div class="overlaybox">
+          <h2>Hazır mısın?</h2>
+          <p>Yılanı yön tuşlarıyla veya W-A-S-D tuşlarıyla hareket ettir. Doğru cevabın harfini taşıyan yiyeceği yakala. Yanlış cevap yılanı uzatır ve oyunu hızlandırır. Duvarlardan geçebilirsin!</p>
+          <button id="startBtn">Oyuna Başla</button>
+        </div>
+      </div>
+    </div>
+    <div class="controls" aria-label="Dokunmatik yön kontrolleri">
+      <button class="up" data-dir="up">↑</button><button class="left" data-dir="left">←</button><button class="down" data-dir="down">↓</button><button class="right" data-dir="right">→</button>
+    </div>
+    <div class="feedback" id="feedback">Doğru cevabı taşıyan yiyeceği yakala!</div>
+    <p class="note">Bilgisayarda yön tuşları / W-A-S-D · Telefonda ekrandaki okları kullanabilirsin. Duvarlardan geçilir; kendi kuyruğuna çarpmamaya dikkat et.</p>
+  </section>
+</main>
+<script>
+(() => {
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const questionEl=document.getElementById('question'),choicesEl=document.getElementById('choices');
+const scoreEl=document.getElementById('score'),lengthEl=document.getElementById('length'),levelEl=document.getElementById('level');
+const overlay=document.getElementById('overlay'),feedback=document.getElementById('feedback');
+const cell=24,cols=30,rows=20;
+const bank=[
+ {q:"İslam’ın şartları kaçtır?",o:["5","6","7"],a:0},
+ {q:"İmanın şartları kaçtır?",o:["4","5","6"],a:2},
+ {q:"Allah’a inanmak, imanın kaçıncı şartıdır?",o:["Birinci","Üçüncü","Altıncı"],a:0},
+ {q:"Meleklere inanmak imanın şartlarından biri midir?",o:["Hayır","Evet","Sadece bazı melekler"],a:1},
+ {q:"Kutsal kitabımızın adı nedir?",o:["Tevrat","İncil","Kur’an-ı Kerim"],a:2},
+ {q:"Peygamberlere inanmak hangi konuyla ilgilidir?",o:["İmanın şartları","İslam’ın şartları","Abdestin farzları"],a:0},
+ {q:"Ahiret gününe inanmak ne demektir?",o:["Ölümden sonra yeniden dirilişe inanmak","Sadece dünyayı düşünmek","Her gün oruç tutmak"],a:0},
+ {q:"Kadere ve kazaya inanmak imanın şartlarından mıdır?",o:["Hayır","Evet","Yalnızca çocuklar için"],a:1},
+ {q:"Kelime-i şehadet getirmek İslam’ın kaç şartından biridir?",o:["Biridir","Değildir","İki tanesidir"],a:0},
+ {q:"Namaz kılmak İslam’ın şartlarından biri midir?",o:["Hayır","Evet","Yalnızca cuma günü"],a:1},
+ {q:"Ramazan ayında oruç tutmak hangi şartlar arasındadır?",o:["İmanın şartları","İslam’ın şartları","Güzel davranışlar"],a:1},
+ {q:"Zekât vermek kimlere farz olan bir ibadettir?",o:["Gerekli şartları taşıyan Müslümanlara","Herkese, her durumda","Sadece çocuklara"],a:0},
+ {q:"Hacca gitmek İslam’ın şartlarından biridir. Peki kimlere farzdır?",o:["Gücü yetenlere","Bütün insanlara","Sadece yaşlılara"],a:0},
+ {q:"Aşağıdakilerden hangisi imanın şartlarından biridir?",o:["Oruç tutmak","Meleklere inanmak","Hacca gitmek"],a:1},
+ {q:"Aşağıdakilerden hangisi İslam’ın şartlarından biridir?",o:["Ahirete inanmak","Kitaplara inanmak","Namaz kılmak"],a:2},
+ {q:"Allah’ın gönderdiği kitaplara inanmak imanın hangi şartıdır?",o:["Kitaplara iman","Peygamberlere iman","Kadere iman"],a:0},
+ {q:"İmanın şartlarından biri olan peygamberlere iman neyi ifade eder?",o:["Allah’ın elçilerine inanmayı","Sadece bir ibadeti yapmayı","Maddi yardım etmeyi"],a:0},
+ {q:"İslam’ın şartlarından hangisi mal ile yapılan bir ibadettir?",o:["Namaz","Zekât","Oruç"],a:1},
+ {q:"İslam’ın şartlarından hangisi hem beden hem de mal ile yapılan bir ibadettir?",o:["Hac","Oruç","Kelime-i şehadet"],a:0},
+ {q:"İmanın şartları ile İslam’ın şartları aynı sayıda mıdır?",o:["Evet, ikisi de beştir","Hayır, iman altı; İslam beştir","Hayır, iman dört; İslam altıdır"],a:1}
+];
+let snake,dir,nextDir,foods,score,growth,speed,level,stepTimer,running=false,question,used=[];
+function rand(n){return Math.floor(Math.random()*n)}
+function newQuestion(){
+ if(used.length===bank.length) used=[];
+ let idx; do{idx=rand(bank.length)}while(used.includes(idx));
+ used.push(idx);question=bank[idx];
+ questionEl.textContent=question.q;
+ choicesEl.innerHTML=question.o.map((v,i)=>`<div class="choice"><b>${String.fromCharCode(65+i)})</b> ${v}</div>`).join('');
+}
+function placeFoods(){
+ const positions=[];
+ while(positions.length<3){
+  const p={x:rand(cols),y:rand(rows),letter:['A','B','C'][positions.length]};
+  if(!snake.some(s=>s.x===p.x&&s.y===p.y)&&!positions.some(f=>f.x===p.x&&f.y===p.y))positions.push(p);
+ }
+ foods=positions;
+}
+function reset(){
+ snake=[{x:14,y:10},{x:13,y:10},{x:12,y:10}];dir={x:1,y:0};nextDir={x:1,y:0};
+ score=0;growth=0;speed=145;level=1;stepTimer=0;updateStats();newQuestion();placeFoods();draw();
+}
+function updateStats(){scoreEl.textContent=score;lengthEl.textContent=snake.length;levelEl.textContent=level}
+function draw(){
+ // Hafif dokulu, gölgeli oyun zemini
+ const bg=ctx.createLinearGradient(0,0,canvas.width,canvas.height);
+ bg.addColorStop(0,'#183329');bg.addColorStop(.5,'#10271f');bg.addColorStop(1,'#0b1b17');
+ ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);
+ // Çim / karo dokusu
+ for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+  if((x+y)%2===0){ctx.fillStyle='rgba(174,220,151,.025)';ctx.fillRect(x*cell,y*cell,cell,cell)}
+ }
+ ctx.strokeStyle='rgba(194,224,190,.075)';ctx.lineWidth=1;
+ for(let x=0;x<=cols;x++){ctx.beginPath();ctx.moveTo(x*cell,0);ctx.lineTo(x*cell,canvas.height);ctx.stroke()}
+ for(let y=0;y<=rows;y++){ctx.beginPath();ctx.moveTo(0,y*cell);ctx.lineTo(canvas.width,y*cell);ctx.stroke()}
+ // Yiyecekler: parlak, hacimli elma benzeri yemler ve harf etiketleri
+ foods.forEach((f,i)=>{
+  const x=f.x*cell+cell/2,y=f.y*cell+cell/2;
+  ctx.save();
+  ctx.shadowColor='#0009';ctx.shadowBlur=9;ctx.shadowOffsetY=4;
+  const fruit=ctx.createRadialGradient(x-4,y-5,2,x,y,12);
+  fruit.addColorStop(0,'#fff0a8');fruit.addColorStop(.25,'#ffbd45');fruit.addColorStop(1,'#d94b19');
+  ctx.fillStyle=fruit;ctx.beginPath();ctx.arc(x,y,10.5,0,Math.PI*2);ctx.fill();
+  ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+  ctx.strokeStyle='#7c3218';ctx.lineWidth=1.2;ctx.stroke();
+  ctx.fillStyle='#5f9d43';ctx.beginPath();ctx.ellipse(x+4,y-10,4,2.2,-.5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='900 13px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.shadowColor='#7c2d12';ctx.shadowBlur=2;ctx.fillText(f.letter,x,y+1);
+  ctx.restore();
+ });
+ // Yılan gövdesi: parlak yeşil segmentler, gölge ve ışık vurgusu
+ for(let i=snake.length-1;i>=0;i--){
+  const s=snake[i],x=s.x*cell+cell/2,y=s.y*cell+cell/2;
+  const r=i===0?10.5:9.5;
+  ctx.save();ctx.shadowColor='#0009';ctx.shadowBlur=7;ctx.shadowOffsetY=3;
+  const g=ctx.createRadialGradient(x-5,y-6,1,x,y,r+4);
+  if(i===0){g.addColorStop(0,'#d9ffd0');g.addColorStop(.35,'#8cf078');g.addColorStop(1,'#269b45')}
+  else{g.addColorStop(0,'#b8ff9d');g.addColorStop(.35,'#55d66b');g.addColorStop(1,'#13753b')}
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+  ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+  ctx.strokeStyle='rgba(5,65,30,.75)';ctx.lineWidth=1.2;ctx.stroke();
+  // segment üzerindeki parlama
+  ctx.fillStyle='rgba(255,255,255,.24)';ctx.beginPath();ctx.ellipse(x-3,y-5,3.2,1.8,-.6,0,Math.PI*2);ctx.fill();
+  if(i===0){
+   const eyeOffset=dir.x===1?2:dir.x===-1?-2:0;
+   const ex1=x-4+eyeOffset,ex2=x+4+eyeOffset,ey1=y-3+(dir.y===1?4:dir.y===-1?-1:0);
+   ctx.fillStyle='#f8fff5';ctx.beginPath();ctx.arc(ex1,ey1,2.5,0,Math.PI*2);ctx.arc(ex2,ey1,2.5,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#142b1b';ctx.beginPath();ctx.arc(ex1+dir.x,ey1+dir.y,1.1,0,Math.PI*2);ctx.arc(ex2+dir.x,ey1+dir.y,1.1,0,Math.PI*2);ctx.fill();
+  }
+  ctx.restore();
+ }
+}
+function endGame(){
+ running=false;
+ overlay.innerHTML=`<div class="overlaybox"><h2>Oyun Bitti!</h2><p>Harika denemeydi!<br>Toplam puanın: <strong>${score}</strong><br>Ulaştığın yılan uzunluğu: <strong>${snake.length}</strong></p><button id="restartBtn">Tekrar Oyna</button></div>`;
+ overlay.style.display='flex';document.getElementById('restartBtn').onclick=start;
+}
+function tick(){
+ if(!running)return;
+ dir=nextDir;
+ const head={x:(snake[0].x+dir.x+cols)%cols,y:(snake[0].y+dir.y+rows)%rows};
+ if(snake.some((s,i)=>i>0&&s.x===head.x&&s.y===head.y)){endGame();return}
+ snake.unshift(head);
+ const fi=foods.findIndex(f=>f.x===head.x&&f.y===head.y);
+ if(fi>=0){
+  const eaten=foods[fi],chosen=eaten.letter.charCodeAt(0)-65;
+  if(chosen===question.a){
+   score+=10;feedback.textContent='Doğru cevap! +10 puan. Yılan uzamadı. 🎉';feedback.style.color='#4ade80';
+  }else{
+   growth+=1;speed=Math.max(58,speed-7);level=Math.min(12,Math.floor((145-speed)/7)+1);
+   feedback.textContent='Bu cevap doğru değildi. Yılan uzadı ve oyun hızlandı!';feedback.style.color='#fb7185';
+  }
+  newQuestion();placeFoods();updateStats();
+ }else if(growth>0){growth--;updateStats()}
+ else{snake.pop()}
+ draw();
+ setTimeout(tick,speed);
+}
+function start(){
+ reset();overlay.style.display='none';running=true;
+ document.getElementById('pauseBtn').textContent='⏸ Oyunu Duraklat';
+ feedback.textContent='Doğru cevabın harfini taşıyan yiyeceği yakala!';tick();
+}
+function togglePause(){
+ const btn=document.getElementById('pauseBtn');
+ if(!running){
+  // Oyun henüz başlamadıysa veya bittiyse duraklatma düğmesi işlem yapmasın.
+  if(overlay.style.display!=='none')return;
+  running=true;btn.textContent='⏸ Oyunu Duraklat';
+  feedback.textContent='Oyun devam ediyor. Başarılar!';feedback.style.color='#4ade80';
+  tick();
+ }else{
+  running=false;btn.textContent='▶ Oyuna Devam Et';
+  feedback.textContent='Oyun duraklatıldı. Hazır olduğunda devam edebilirsin.';
+  feedback.style.color='#ffd166';
+ }
+}
+function setDirection(name){
+ const map={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
+ const d=map[name];if(!d)return;
+ if(d.x===-dir.x&&d.y===-dir.y)return;nextDir=d;
+}
+document.addEventListener('keydown',e=>{
+ const keys={ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down',ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right'};
+ if(keys[e.key]){e.preventDefault();setDirection(keys[e.key])}
+});
+document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('click',()=>setDirection(b.dataset.dir)));
+document.getElementById('startBtn').onclick=start;
+document.getElementById('pauseBtn').onclick=togglePause;
+reset();
+})();
+</script>
+</body>
+</html>
