@@ -103,7 +103,7 @@ function placeFoods(){
 }
 function reset(){
  snake=[{x:14,y:10},{x:13,y:10},{x:12,y:10}];dir={x:1,y:0};nextDir={x:1,y:0};
- score=0;growth=0;speed=145;level=1;stepTimer=0;updateStats();newQuestion();placeFoods();draw();
+ score=0;speed=260;level=1;stepTimer=0;updateStats();newQuestion();placeFoods();draw();
 }
 function updateStats(){scoreEl.textContent=score;lengthEl.textContent=snake.length;levelEl.textContent=level}
 function draw(){
@@ -165,19 +165,36 @@ function tick(){
  dir=nextDir;
  const head={x:(snake[0].x+dir.x+cols)%cols,y:(snake[0].y+dir.y+rows)%rows};
  if(snake.some((s,i)=>i>0&&s.x===head.x&&s.y===head.y)){endGame();return}
+ const oldLength=snake.length;
  snake.unshift(head);
  const fi=foods.findIndex(f=>f.x===head.x&&f.y===head.y);
+ let keepTail=false;
  if(fi>=0){
   const eaten=foods[fi],chosen=eaten.letter.charCodeAt(0)-65;
   if(chosen===question.a){
-   score+=10;feedback.textContent='Doğru cevap! +10 puan. Yılan uzamadı. 🎉';feedback.style.color='#4ade80';
+   score+=10;
+   level=Math.min(9,Math.floor(score/30)+1);
+   speed=Math.max(85,260-(level-1)*22);
+   // Doğru cevap: hareketin normal kuyruk kaybına ek olarak bir segment daha sil.
+   const targetLength=Math.max(2,oldLength-1);
+   while(snake.length>targetLength)snake.pop();
+   feedback.textContent='Doğru cevap! +10 puan. Yılan bir segment kısaldı! 🎉';
+   feedback.style.color='#4ade80';
   }else{
-   growth+=1;speed=Math.max(58,speed-7);level=Math.min(12,Math.floor((145-speed)/7)+1);
-   feedback.textContent='Bu cevap doğru değildi. Yılan uzadı ve oyun hızlandı!';feedback.style.color='#fb7185';
+   // Yanlış cevap: kuyruğu bu tur silme; yılan tam bir segment uzasın.
+   keepTail=true;
+   feedback.textContent='Yanlış cevap! Yılan bir segment uzadı.';
+   feedback.style.color='#fb7185';
   }
-  newQuestion();placeFoods();updateStats();
- }else if(growth>0){growth--;updateStats()}
- else{snake.pop()}
+  newQuestion();
+  placeFoods();
+ }else{
+  snake.pop();
+ }
+ if(keepTail){
+  // Yeni baş segmenti kuyruk silinmeden bırakılır; böylece yalnızca bir segment eklenir.
+ }
+ updateStats();
  draw();
  setTimeout(tick,speed);
 }
